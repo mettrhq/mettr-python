@@ -122,6 +122,38 @@ mettr.subscription(
 )
 ```
 
+## Your MCP server
+
+If you run an MCP server over HTTP (FastMCP's `streamable_http_app()` or
+`sse_app()`, or any other ASGI app), wrap it with `McpMiddleware`, outside
+its auth, so the 401 that sends a client to sign in is counted too:
+
+```python
+from mettr.mcp import McpMiddleware
+
+app = McpMiddleware(
+    mcp.streamable_http_app(),
+    mettr=mettr,
+    user=lambda scope: scope["state"].get("user_id"),  # who signed in, from your auth
+)
+```
+
+Each call an AI assistant makes is sent as an event: `mcp.connect` (the
+handshake), `mcp.tool`, `mcp.resource` and `mcp.prompt`, with the tool's,
+resource's or prompt's name, the client (Claude, ChatGPT, Cursor…), its
+version, the protocol, how the call ended (`ok`, `tool_error`, `error`,
+`sign_in`, `forbidden`, `throttled`, `failed`), the HTTP status of a
+failure, the JSON-RPC error code and the time it took, streamed answers
+included. Lists and pings are not sent. The MCP panels read them with
+mettr's Pro plan.
+
+The arguments and what came back are never sent; a failed call's message
+only with `errors=True` (its first 200 characters), as it may quote what
+the user's assistant sent. The client's address and user agent are not
+sent: they are the assistant's servers', so mettr counts the person by
+`user` (or a hash of the session). Requests through it are never sent as
+crawler visits, 404s or response times by `MettrMiddleware`.
+
 ## History and deploys
 
 ```python

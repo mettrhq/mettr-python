@@ -28,14 +28,70 @@
         "script_cache_seconds": 3600,
         "script_retry_seconds": 60
     },
+    "mcp": {
+        "about": "Calls to the customer's own MCP server, sent as events from the server with the secret key, never with the client's address or user agent (App\\Analytics\\McpCalls).",
+        "methods": {
+            "initialize": "mcp.connect",
+            "server/discover": "mcp.connect",
+            "tools/call": "mcp.tool",
+            "resources/read": "mcp.resource",
+            "prompts/get": "mcp.prompt"
+        },
+        "props": [
+            "tool",
+            "resource",
+            "prompt",
+            "client",
+            "client_version",
+            "protocol",
+            "outcome",
+            "status",
+            "duration_ms",
+            "error_code",
+            "error",
+            "session"
+        ],
+        "outcomes": [
+            "ok",
+            "tool_error",
+            "error",
+            "sign_in",
+            "forbidden",
+            "throttled",
+            "failed"
+        ],
+        "error_length": 200,
+        "meta": {
+            "client_info": "io.modelcontextprotocol/clientInfo",
+            "protocol_version": "io.modelcontextprotocol/protocolVersion"
+        },
+        "session_header": "Mcp-Session-Id"
+    },
     "timeout_seconds": 3,
     "response_time_sample": 0.05,
     "crawler_pattern": "bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|embedly|iframely|whatsapp|perplexity|chatgpt|claude|anthropic|cohere|diffbot|bytespider|meta-external|uptime|pingdom|statuscake|site24x7|checkly|screaming frog",
     "cloudflare": [
-        "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18",
-        "108.162.192.0/18", "190.93.240.0/20", "188.114.96.0/20", "197.234.240.0/22", "198.41.128.0/17",
-        "162.158.0.0/15", "104.16.0.0/13", "104.24.0.0/14", "172.64.0.0/13", "131.0.72.0/22",
-        "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32",
-        "2a06:98c0::/29", "2c0f:f248::/32"
+        "173.245.48.0/20",
+        "103.21.244.0/22",
+        "103.22.200.0/22",
+        "103.31.4.0/22",
+        "141.101.64.0/18",
+        "108.162.192.0/18",
+        "190.93.240.0/20",
+        "188.114.96.0/20",
+        "197.234.240.0/22",
+        "198.41.128.0/17",
+        "162.158.0.0/15",
+        "104.16.0.0/13",
+        "104.24.0.0/14",
+        "172.64.0.0/13",
+        "131.0.72.0/22",
+        "2400:cb00::/32",
+        "2606:4700::/32",
+        "2803:f800::/32",
+        "2405:b500::/32",
+        "2405:8100::/32",
+        "2a06:98c0::/29",
+        "2c0f:f248::/32"
     ]
 }

@@ -36,6 +36,27 @@ SCRIPT_RETRY_SECONDS = 60
 TIMEOUT_SECONDS = 3
 RESPONSE_TIME_SAMPLE = 0.05
 
+# Calls to the app's own MCP server (mettr.mcp): the event of each JSON-RPC
+# method recorded, the props sent, how a call may end, how much of an
+# error's message is kept when asked, and where a request since MCP
+# 2026-07-28 names its client and protocol.
+MCP_METHODS = {
+    "initialize": "mcp.connect",
+    "server/discover": "mcp.connect",
+    "tools/call": "mcp.tool",
+    "resources/read": "mcp.resource",
+    "prompts/get": "mcp.prompt",
+}
+MCP_PROPS = (
+    "tool", "resource", "prompt", "client", "client_version", "protocol",
+    "outcome", "status", "duration_ms", "error_code", "error", "session",
+)  # fmt: skip
+MCP_OUTCOMES = ("ok", "tool_error", "error", "sign_in", "forbidden", "throttled", "failed")
+MCP_ERROR_LENGTH = 200
+MCP_META_CLIENT_INFO = "io.modelcontextprotocol/clientInfo"
+MCP_META_PROTOCOL_VERSION = "io.modelcontextprotocol/protocolVersion"
+MCP_SESSION_HEADER = "Mcp-Session-Id"
+
 CRAWLER_PATTERN = re.compile(
     "bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|embedly|iframely|whatsapp|perplexity|chatgpt"
     "|claude|anthropic|cohere|diffbot|bytespider|meta-external|uptime|pingdom|statuscake|site24x7|checkly"

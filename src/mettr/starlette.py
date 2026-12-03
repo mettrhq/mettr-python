@@ -125,12 +125,16 @@ class MettrMiddleware:
             raise
         finally:
             route = scope.get("route")
-            mettr.finished(
-                status_code,
-                (time.perf_counter() - started) * 1000,
-                getattr(route, "path", None),
-                self._visitor(scope),
-            )
+            # A call to the app's MCP server is sent as one (mettr.mcp): the
+            # assistant's user agent often names it (Claude-User), so it
+            # would pass for a crawler too.
+            if scope.get("mettr.mcp") is not True:
+                mettr.finished(
+                    status_code,
+                    (time.perf_counter() - started) * 1000,
+                    getattr(route, "path", None),
+                    self._visitor(scope),
+                )
 
 
 async def _read(receive: Receive) -> bytes:
