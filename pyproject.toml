@@ -1,6 +1,6 @@
 [project]
 name = "mettr"
-version = "0.1.0"
+version = "0.2.0"
 description = "Live analytics for websites and SaaS products: mettr for Python, with Django, FastAPI, Starlette and Flask middleware"
 readme = "README.md"
 license = "MIT"

@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 from mettr import _contract as contract
 from mettr._transport import Transport, UrllibTransport
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 Props = Mapping[str, "str | int | float | bool | None"]
 Event = dict[str, Any]
