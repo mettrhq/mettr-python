@@ -1,0 +1,84 @@
+[project]
+name = "mettr"
+version = "0.1.0"
+description = "Live analytics for websites and SaaS products: mettr for Python, with Django, FastAPI, Starlette and Flask middleware"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "mettr" }]
+keywords = ["analytics", "realtime", "live", "dashboard", "privacy", "django", "fastapi", "flask", "crawlers"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Django",
+    "Framework :: FastAPI",
+    "Framework :: Flask",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Internet :: WWW/HTTP :: Site Management",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://mettr.app"
+Documentation = "https://mettr.app/docs/python"
+Repository = "https://github.com/mettrhq/mettr-python"
+
+[project.optional-dependencies]
+django = ["django>=4.2"]
+starlette = ["starlette>=0.37"]
+flask = ["flask>=3.0"]
+
+[dependency-groups]
+dev = [
+    "django>=5.2",
+    "starlette>=0.47",
+    "fastapi>=0.115",
+    "flask>=3.1",
+    "httpx>=0.28",
+    "pytest>=8.4",
+    "pytest-cov>=6.2",
+    "pytest-django>=4.11",
+    "mypy>=1.17",
+    "django-stubs>=5.2",
+    "ruff>=0.12",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mettr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+DJANGO_SETTINGS_MODULE = "tests.django_settings"
+addopts = "--cov=mettr --cov-branch --cov-report=term-missing --cov-fail-under=100"
+
+[tool.coverage.run]
+source = ["mettr"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PT", "C4", "RET"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "B017"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+mypy_path = "src"
+packages = ["mettr"]
+
+# Optional: read only when the app has it.
+[[tool.mypy.overrides]]
+module = ["flask_login"]
+ignore_missing_imports = true

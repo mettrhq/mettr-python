@@ -1,0 +1,10 @@
+/.venv
+/dist
+__pycache__/
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+/.idea
+/.vscode

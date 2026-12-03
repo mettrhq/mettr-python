@@ -1,0 +1,56 @@
+# Publishes mettr to PyPI when a vX.Y.Z tag is pushed, with Trusted
+# Publishing (no token stored anywhere).
+#
+# One-time setup on pypi.org → Your projects (or Publishing, for a pending
+# publisher before the first release) → Add a trusted publisher → GitHub:
+#   Owner: mettrhq   Repository: mettr-python
+#   Workflow: publish.yml   Environment: pypi
+# and a "pypi" environment in the repository's settings, with the user as
+# a required reviewer, so each release waits for approval.
+#
+# Releasing: bump "version" in pyproject.toml and VERSION in
+# src/mettr/_client.py, commit, then
+#   git tag v0.1.0 && git push origin v0.1.0
+
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish on PyPI
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+      - name: Tag matches the version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          test "$TAG" = "v$(uv version --short)"
+          grep -q "VERSION = \"${TAG#v}\"" src/mettr/_client.py
+
+      - name: Lint, types and tests
+        run: uv sync --locked && uv run ruff check src tests && uv run mypy && uv run pytest
+
+      - name: Build
+        run: uv build
+
+      - name: Publish
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
