@@ -86,4 +86,5 @@ def visitor(request: HttpRequest, user: Any = None) -> Visitor:
         user_agent=meta.get("HTTP_USER_AGENT") or None,
         user_id=str(user.pk) if signed_in else None,
         staff=signed_in and option("staff", True) and bool(getattr(user, "is_staff", False)),
+        referrer=meta.get("HTTP_REFERER"),
     )

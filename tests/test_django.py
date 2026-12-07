@@ -35,7 +35,12 @@ class TestMiddleware:
     def test_sends_404s_crawls_and_exceptions(self, fake: FakeTransport) -> None:
         client = Client(raise_request_exception=False)
 
-        client.get("/nope/?x=1", HTTP_USER_AGENT="Mozilla/5.0", REMOTE_ADDR="203.0.113.7")
+        client.get(
+            "/nope/?x=1",
+            HTTP_USER_AGENT="Mozilla/5.0",
+            REMOTE_ADDR="203.0.113.7",
+            HTTP_REFERER="http://testserver/docs/",
+        )
         client.get("/posts/1/", HTTP_USER_AGENT="Amazonbot/0.1")
         client.get("/boom/")
 
@@ -46,6 +51,8 @@ class TestMiddleware:
                 "url": "http://testserver/nope/?x=1",
                 "ip": "203.0.113.7",
                 "user_agent": "Mozilla/5.0",
+                # The page they came from: a broken link, not a guess.
+                "referrer": "http://testserver/docs/",
             },
             {
                 "type": "crawl",

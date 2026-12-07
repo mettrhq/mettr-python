@@ -22,6 +22,9 @@ from mettr._transport import Transport, UrllibTransport
 
 VERSION = "0.2.0"
 
+#: The longest referrer mettr takes: a longer one is left out.
+MAX_REFERRER = 8000
+
 Props = Mapping[str, "str | int | float | bool | None"]
 Event = dict[str, Any]
 
@@ -37,6 +40,19 @@ class Visitor:
     user_id: str | None = None
     #: Staff (the site's own people): nothing of theirs is sent.
     staff: bool = False
+    #: The page they came from (the Referer header): sent with errors
+    #: alone, so mettr tells a broken link on the site from a scanner's
+    #: guess, which comes with none.
+    referrer: str | None = None
+
+
+def _error_referrer(event: Event, visitor: Visitor) -> str | None:
+    """An error's referrer as mettr takes it: the visitor's, unless the event
+    names its own; none for an empty one or one too long. mettr strips its
+    secrets before it keeps it."""
+    referrer = event.get("referrer") or (visitor.referrer if event.get("type") == "error" else None)
+
+    return referrer if referrer and len(referrer) <= MAX_REFERRER else None
 
 
 @dataclass(frozen=True)
@@ -192,6 +208,7 @@ class Mettr:
                 "url": event.get("url", visitor.url),
                 "ip": event.get("ip") or visitor.ip,
                 "user_agent": event.get("user_agent") or visitor.user_agent,
+                "referrer": _error_referrer(event, visitor),
                 # A crawl is nobody's (mettr refuses one with a user).
                 "user_id": None if event.get("type") == "crawl" else event.get("user_id") or visitor.user_id,
                 "props": dict(props) if props else None,

@@ -77,6 +77,7 @@ class MettrFlask:
             user_agent=request.headers.get("User-Agent") or None,
             user_id=self._user(),
             staff=self._staff() if self._staff is not None else False,
+            referrer=request.headers.get("Referer"),
         )
 
     def _before(self) -> None:

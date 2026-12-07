@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import pytest
 
 from mettr import VERSION, Mettr, Visitor
+from mettr._client import MAX_REFERRER
 from tests.conftest import FakeTransport
 
 VISITOR = Visitor(url="https://example.com/pricing?plan=pro", ip="203.0.113.7", user_agent="Mozilla/5.0", user_id="42")
@@ -274,6 +276,29 @@ class TestFinished:
         mettr.flush()
 
         assert transport.events() == [{"type": "error", "name": "404", **SEEN}]
+
+    def test_an_error_goes_with_the_page_the_visitor_came_from(self, make: Make, transport: FakeTransport) -> None:
+        mettr = make()
+        came = replace(VISITOR, referrer="https://example.com/docs")
+
+        mettr.finished(404, 3, None, came)
+        mettr.error("PaymentFailed", None, came)
+        # One the event names wins, even on another kind of event.
+        mettr.record({"type": "pageview", "referrer": "https://www.google.com/"}, came)
+        mettr.event("signup", None, came)
+        # Empty, or longer than mettr takes: left out.
+        mettr.error("404", None, replace(VISITOR, referrer=""))
+        mettr.error("404", None, replace(VISITOR, referrer="https://example.com/" + "a" * MAX_REFERRER))
+        mettr.flush()
+
+        assert [event.get("referrer") for event in transport.events()] == [
+            "https://example.com/docs",
+            "https://example.com/docs",
+            "https://www.google.com/",
+            None,
+            None,
+            None,
+        ]
 
     def test_neither_when_told_not_to(self, make: Make, transport: FakeTransport) -> None:
         mettr = make(track_not_found=False, track_crawlers=False)

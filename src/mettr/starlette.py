@@ -64,6 +64,7 @@ def visitor(
         user_agent=request.headers.get("user-agent"),
         user_id=user(request),
         staff=staff(request) if staff is not None else False,
+        referrer=request.headers.get("referer"),
     )
 
 

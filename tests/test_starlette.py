@@ -45,7 +45,7 @@ def test_sends_404s_crawls_exceptions_and_timings_by_route(make: Make, transport
     mettr = make(random=lambda: 0.0)
     client = TestClient(fastapi(mettr), raise_server_exceptions=False)
 
-    client.get("/nope?x=1", headers={"user-agent": "Mozilla/5.0"})
+    client.get("/nope?x=1", headers={"user-agent": "Mozilla/5.0", "referer": "http://testserver/docs"})
     client.get("/posts/1", headers={"user-agent": "OAI-SearchBot/1.0 (+https://openai.com/searchbot)"})
     client.get("/posts/7")
     client.get("/teapot")
@@ -65,6 +65,9 @@ def test_sends_404s_crawls_exceptions_and_timings_by_route(make: Make, transport
         ("event", "response_time", {"ms": 0, "route": "/boom", "status": 500}, None),
     ]
     assert transport.events()[0]["url"] == "http://testserver/nope?x=1"
+    # The 404 goes with the page the visitor came from; its timing does not.
+    assert transport.events()[0]["referrer"] == "http://testserver/docs"
+    assert "referrer" not in transport.events()[1]
 
 
 def test_serves_the_proxy(make: Make, transport: FakeTransport) -> None:

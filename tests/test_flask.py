@@ -45,7 +45,7 @@ def test_sends_404s_crawls_exceptions_and_timings_by_route(make: Make, transport
     mettr = make(random=lambda: 0.0)
     client = flask(mettr, user=lambda: "42").test_client()
 
-    client.get("/nope?x=1", headers={"User-Agent": "Mozilla/5.0"})
+    client.get("/nope?x=1", headers={"User-Agent": "Mozilla/5.0", "Referer": "http://localhost/docs"})
     client.get("/posts/1", headers={"User-Agent": "YandexBot/3.0"})
     client.get("/gone")
     client.get("/boom")
@@ -62,6 +62,9 @@ def test_sends_404s_crawls_exceptions_and_timings_by_route(make: Make, transport
     ]
     assert transport.events()[0]["url"] == "http://localhost/nope?x=1"
     assert transport.events()[0]["user_id"] == "42"
+    # The 404 goes with the page the visitor came from; its timing does not.
+    assert transport.events()[0]["referrer"] == "http://localhost/docs"
+    assert "referrer" not in transport.events()[1]
 
 
 def test_serves_the_proxy(make: Make, transport: FakeTransport) -> None:
