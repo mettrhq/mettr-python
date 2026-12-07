@@ -20,7 +20,7 @@ from urllib.parse import urlsplit
 from mettr import _contract as contract
 from mettr._transport import Transport, UrllibTransport
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 #: The longest referrer mettr takes: a longer one is left out.
 MAX_REFERRER = 8000
