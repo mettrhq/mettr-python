@@ -111,6 +111,9 @@ class TestMiddleware:
     def test_staff_count_when_told(self, fake: FakeTransport) -> None:
         with override_settings(METTR={"SECRET_KEY": "sk", "STAFF": False, "FLUSH_INTERVAL": 0, "TRACK_LOGINS": False}):
             get_mettr()._transport = fake
+            # The settings make a new client: no sampled response times, or
+            # one request in twenty adds one.
+            get_mettr()._random = lambda: 1.0
             get_user_model().objects.create_user("ada", password="x", is_staff=True)
             client = Client()
             client.get("/sign-in/")
