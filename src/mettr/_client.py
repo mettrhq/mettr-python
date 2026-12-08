@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import atexit
 import fnmatch
+import functools
 import html
 import json
 import os
@@ -20,7 +21,14 @@ from urllib.parse import urlsplit
 from mettr import _contract as contract
 from mettr._transport import Transport, UrllibTransport
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
+
+
+@functools.lru_cache(maxsize=1024)
+def _matches(pattern: re.Pattern[str], user_agent: str) -> bool:
+    """Whether a pattern finds a user agent: kept, as the crawler pattern is long and the same few agents come back."""
+    return pattern.search(user_agent) is not None
+
 
 #: The longest referrer mettr takes: a longer one is left out.
 MAX_REFERRER = 8000
@@ -351,7 +359,7 @@ class Mettr:
 
     def is_crawler(self, user_agent: str | None) -> bool:
         """Whether a user agent is a crawler's, as the middleware reads it."""
-        return self.track_crawlers and bool(user_agent) and self.crawler_pattern.search(user_agent or "") is not None
+        return self.track_crawlers and bool(user_agent) and _matches(self.crawler_pattern, user_agent or "")
 
     def ignores(self, url: str | None) -> bool:
         """Whether a URL or path is one mettr sends nothing for (a * matches anything)."""

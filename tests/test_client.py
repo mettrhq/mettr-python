@@ -269,6 +269,16 @@ class TestFinished:
         assert [(event["type"], event["props"]) for event in transport.events()] == [("crawl", {"status": 404})]
         assert mettr.is_crawler(None) is False
 
+    def test_a_feed_reader_is_a_crawler_and_a_cubot_phone_a_person(self, make: Make) -> None:
+        mettr = make()
+        cubot = "Mozilla/5.0 (Linux; Android 13; CUBOT KINGKONG 9) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36"
+
+        assert mettr.is_crawler("Feedly/1.0 (+http://www.feedly.com/fetcher.html; 3 subscribers)") is True
+        assert mettr.is_crawler("Mozilla/5.0 (compatible; Amzn-User/0.1)") is True
+        assert mettr.is_crawler(cubot) is False
+        # Asked again, the answer comes from what was kept.
+        assert mettr.is_crawler(cubot) is False
+
     def test_a_persons_404_is_an_error(self, make: Make, transport: FakeTransport) -> None:
         mettr = make()
         mettr.finished(404, 3, None, VISITOR)
