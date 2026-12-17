@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 from mettr import _contract as contract
 from mettr._transport import Transport, UrllibTransport
 
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 
 
 @functools.lru_cache(maxsize=1024)
