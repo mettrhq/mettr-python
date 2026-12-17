@@ -23,7 +23,14 @@
         "path": "_live",
         "max_bytes": 65536,
         "max_events": 20,
-        "types": ["pageview", "event", "engagement", "vital", "presence"],
+        "types": [
+            "pageview",
+            "event",
+            "error",
+            "engagement",
+            "vital",
+            "presence"
+        ],
         "fields": ["type", "name", "url", "referrer", "props", "automated"],
         "script_cache_seconds": 3600,
         "script_retry_seconds": 60
