@@ -93,3 +93,6 @@ CLOUDFLARE = (
     "2400:cb00::/32", "2606:4700::/32", "2803:f800::/32", "2405:b500::/32", "2405:8100::/32",
     "2a06:98c0::/29", "2c0f:f248::/32",
 )  # fmt: skip
+
+#: Carries the visitor's place from a Cloudflare Worker to the app behind it.
+PLACE_HEADER = "Mettr-Place"

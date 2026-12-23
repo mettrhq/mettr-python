@@ -21,7 +21,7 @@ from urllib.parse import urlsplit
 from mettr import _contract as contract
 from mettr._transport import Transport, UrllibTransport
 
-VERSION = "0.2.3"
+VERSION = "0.2.4"
 
 
 @functools.lru_cache(maxsize=1024)
@@ -52,6 +52,8 @@ class Visitor:
     #: alone, so mettr tells a broken link on the site from a scanner's
     #: guess, which comes with none.
     referrer: str | None = None
+    #: Where they are, when known better than by the address (visitor_place).
+    place: Mapping[str, str | float] | None = None
 
 
 def _error_referrer(event: Event, visitor: Visitor) -> str | None:
@@ -215,6 +217,8 @@ class Mettr:
                 # An event that says its own address keeps it, even none.
                 "url": event.get("url", visitor.url),
                 "ip": event.get("ip") or visitor.ip,
+                # The visitor's, so never beside an address the event names itself.
+                "place": event.get("place") or (None if event.get("ip") else visitor.place),
                 "user_agent": event.get("user_agent") or visitor.user_agent,
                 "referrer": _error_referrer(event, visitor),
                 # A crawl is nobody's (mettr refuses one with a user).

@@ -10,6 +10,7 @@ from django.http import HttpRequest
 
 from mettr._client import Mettr, Visitor
 from mettr._ip import forwarded_for, visitor_ip
+from mettr._place import visitor_place
 
 _client: Mettr | None = None
 
@@ -87,4 +88,5 @@ def visitor(request: HttpRequest, user: Any = None) -> Visitor:
         user_id=str(user.pk) if signed_in else None,
         staff=signed_in and option("staff", True) and bool(getattr(user, "is_staff", False)),
         referrer=meta.get("HTTP_REFERER"),
+        place=visitor_place(relay, request.headers.get),
     )

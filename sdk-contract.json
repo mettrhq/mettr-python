@@ -19,6 +19,19 @@
         "statuses": ["active", "trialing", "past_due", "paused", "canceled"],
         "intervals": ["day", "week", "month", "year"]
     },
+    "place": {
+        "about": "Where the visitor is, as Cloudflare says it: an event's optional \"place\", with the secret key. An SDK behind Cloudflare takes it from the location headers, a Worker from request.cf; a Worker hands it to the app behind it in the header, as URL-encoded JSON.",
+        "fields": [
+            "country",
+            "region",
+            "region_code",
+            "city",
+            "lat",
+            "lon",
+            "timezone"
+        ],
+        "header": "Mettr-Place"
+    },
     "proxy": {
         "path": "_live",
         "max_bytes": 65536,

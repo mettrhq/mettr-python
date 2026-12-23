@@ -89,6 +89,11 @@ mettr = MettrFlask(app)     # or MettrFlask().init_app(app)
 Flask-Login's user is read when it is installed; pass `user=` and `staff=`
 otherwise. Behind a proxy, wrap the app in `ProxyFix`.
 
+Behind Cloudflare, visitors are placed where it says they are: the country,
+and the city once the zone adds visitor location headers. With a Worker in
+front of the app that hands the place on (`withPlace` of
+`@mettr/cloudflare`), set `METTR_WORKER=true`.
+
 ## Your own events
 
 ```python

@@ -19,6 +19,7 @@ from starlette.requests import Request
 from mettr._client import Mettr, Visitor
 from mettr._contract import PROXY_MAX_BYTES
 from mettr._ip import forwarded_for, visitor_ip
+from mettr._place import visitor_place
 
 Scope = MutableMapping[str, Any]
 Message = MutableMapping[str, Any]
@@ -65,6 +66,7 @@ def visitor(
         user_id=user(request),
         staff=staff(request) if staff is not None else False,
         referrer=request.headers.get("referer"),
+        place=visitor_place(relay, request.headers.get),
     )
 
 

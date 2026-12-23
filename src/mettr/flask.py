@@ -15,6 +15,7 @@ from markupsafe import Markup
 from mettr._client import Mettr, Visitor
 from mettr._contract import PROXY_MAX_BYTES
 from mettr._ip import forwarded_for, visitor_ip
+from mettr._place import visitor_place
 
 
 def _user() -> str | None:
@@ -78,6 +79,7 @@ class MettrFlask:
             user_id=self._user(),
             staff=self._staff() if self._staff is not None else False,
             referrer=request.headers.get("Referer"),
+            place=visitor_place(relay, request.headers.get),
         )
 
     def _before(self) -> None:

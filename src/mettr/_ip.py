@@ -22,6 +22,13 @@ def _parse(address: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None
     return parsed
 
 
+def via_cloudflare(relay: str | None) -> bool:
+    """Whether Cloudflare relayed the request, so its headers can be believed."""
+    source = _parse(relay) if relay else None
+
+    return source is not None and any(source in network for network in _NETWORKS)
+
+
 def visitor_ip(relay: str | None, connecting: str | None) -> str | None:
     """
     Behind Cloudflare, the address the request came from (the relay) is a
@@ -36,7 +43,7 @@ def visitor_ip(relay: str | None, connecting: str | None) -> str | None:
     if source is None:
         return relay or None
 
-    if connecting and any(source in network for network in _NETWORKS):
+    if connecting and via_cloudflare(relay):
         visitor = _parse(connecting)
 
         if visitor is not None:
