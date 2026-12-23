@@ -10,7 +10,7 @@ from typing import Any
 from urllib.parse import unquote
 
 from mettr._contract import PLACE_HEADER
-from mettr._ip import via_cloudflare
+from mettr._ip import placed_by_cloudflare
 
 Place = dict[str, "str | float"]
 
@@ -90,7 +90,7 @@ def visitor_place(relay: str | None, header: Callable[[str], str | None]) -> Pla
     headers: the country, and the rest when the zone adds visitor location
     headers.
     """
-    if not via_cloudflare(relay):
+    if not placed_by_cloudflare(relay, header("CF-Connecting-IP")):
         return None
 
     worker = os.environ.get("METTR_WORKER", "").lower() in ("1", "true", "yes", "on")

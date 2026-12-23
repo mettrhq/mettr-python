@@ -29,6 +29,18 @@ def via_cloudflare(relay: str | None) -> bool:
     return source is not None and any(source in network for network in _NETWORKS)
 
 
+def placed_by_cloudflare(relay: str | None, connecting: str | None) -> bool:
+    """
+    Whether Cloudflare's word on the visitor's place counts: it relayed the
+    request, or the relay is the visitor's address already (ProxyFix,
+    trust_forwarded), so that the two agree. Sent past Cloudflare, such a
+    request could misplace only its own sender.
+    """
+    source = _parse(relay or "")
+
+    return via_cloudflare(relay) or (source is not None and source == _parse(connecting or ""))
+
+
 def visitor_ip(relay: str | None, connecting: str | None) -> str | None:
     """
     Behind Cloudflare, the address the request came from (the relay) is a

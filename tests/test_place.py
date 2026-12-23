@@ -74,6 +74,16 @@ def test_no_place_away_from_cloudflare() -> None:
     assert placed({"CF-IPCountry": "UA"}, None) is None
 
 
+def test_the_relay_may_be_the_visitors_address_already() -> None:
+    def headers(connecting: str) -> dict[str, str]:
+        return {"CF-IPCountry": "UA", "CF-Connecting-IP": connecting}
+
+    assert placed(headers("203.0.113.9"), "::ffff:203.0.113.9") == {"country": "UA"}
+    assert placed(headers("2001:DB8:0::7"), "2001:db8::7") == {"country": "UA"}
+    assert placed(headers("203.0.113.9"), "198.51.100.4") is None
+    assert placed(headers("nonsense"), "nonsense") is None
+
+
 def test_the_workers_place_once_it_is_on(monkeypatch: pytest.MonkeyPatch) -> None:
     assert placed(handed(KYIV)) == {"country": "DE"}
 
